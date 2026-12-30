@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in — {{ config('app.name', 'Trackr') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body class="auth-body">
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 class="auth-title">
+                    {{ config('app.name', 'Trackr') }}
+                </h1>
+                <p class="auth-subtitle">Sign in to your account</p>
+            </div>
+
+            <form method="POST" action="{{ route('login') }}" class="form-stack-sm">
+                @csrf
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email"
+                           type="email"
+                           name="email"
+                           value="{{ old('email') }}"
+                           required
+                           autofocus
+                           autocomplete="email"
+                           class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}">
+                    @error('email')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input id="password"
+                           type="password"
+                           name="password"
+                           required
+                           autocomplete="current-password"
+                           class="form-control {{ $errors->has('password') ? 'is-invalid' : '' }}">
+                    @error('password')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <label class="form-check">
+                    <input type="checkbox" name="remember" value="1">
+                    Remember me
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    Sign in
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
