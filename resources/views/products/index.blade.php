@@ -59,12 +59,18 @@
                     @forelse ($products as $product)
                         <tr>
                             <td class="col-name">
-                                {{ $product->name }}
+                                <a href="{{ route('products.show', $product) }}" class="detail-link">
+                                    {{ $product->name }}
+                                </a>
                             </td>
                             <td>
-                                <span class="badge">
-                                    {{ $product->category?->name ?? 'Uncategorized' }}
-                                </span>
+                                @if ($product->category)
+                                    <a href="{{ route('categories.show', $product->category) }}" class="badge">
+                                        {{ $product->category->name }}
+                                    </a>
+                                @else
+                                    <span class="badge">Uncategorized</span>
+                                @endif
                             </td>
                             <td class="text-right">
                                 ${{ number_format((float) $product->price, 2) }}
@@ -74,6 +80,9 @@
                             </td>
                             <td class="text-right">
                                 <div class="row-actions">
+                                    <a href="{{ route('products.show', $product) }}" class="btn-link btn-link-edit">
+                                        View
+                                    </a>
                                     <a href="{{ route('products.edit', $product) }}" class="btn-link btn-link-edit">
                                         Edit
                                     </a>

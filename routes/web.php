@@ -17,6 +17,6 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route('products.index'));
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::resource('products', ProductController::class)->except(['show']);
-    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::resource('products', ProductController::class);
+    Route::resource('categories', CategoryController::class);
 });

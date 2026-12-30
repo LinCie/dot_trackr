@@ -48,13 +48,18 @@
                     @forelse ($categories as $category)
                         <tr>
                             <td class="col-name">
-                                {{ $category->name }}
+                                <a href="{{ route('categories.show', $category) }}" class="detail-link">
+                                    {{ $category->name }}
+                                </a>
                             </td>
                             <td>
                                 {{ $category->slug }}
                             </td>
                             <td class="text-right">
                                 <div class="row-actions">
+                                    <a href="{{ route('categories.show', $category) }}" class="btn-link btn-link-edit">
+                                        View
+                                    </a>
                                     <a href="{{ route('categories.edit', $category) }}" class="btn-link btn-link-edit">
                                         Edit
                                     </a>

@@ -51,6 +51,17 @@ class CategoryController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     */
+    public function show(Category $category): View
+    {
+        $category->loadCount('products');
+        $products = $category->products()->latest()->paginate(10);
+
+        return view('categories.show', compact('category', 'products'));
+    }
+
+    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Category $category): View
