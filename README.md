@@ -144,18 +144,22 @@ Anda dapat menjalankan Trackr secara lokal (menggunakan MySQL) atau menggunakan 
 
 4. **Konfigurasi database MySQL**
 
-   Buat database MySQL (misalnya `trackr`):
+   Buat database MySQL lokal (misalnya `trackr`):
    ```sql
    CREATE DATABASE trackr;
    ```
-   Sesuaikan kredensial MySQL pada file `.env` (sudah disiapkan sebagai default di `.env.example`):
+   Sesuaikan kredensial MySQL pada file `.env` (sudah disiapkan sebagai default di `.env.example` dan selaras dengan `compose.yaml`):
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_DATABASE=trackr
-   DB_USERNAME=root
-   DB_PASSWORD=
+   DB_USERNAME=trackr
+   DB_PASSWORD=secret
+   ```
+   Atau, jika tidak ingin menginstal MySQL secara lokal, Anda dapat langsung menjalankan service MySQL saja melalui Docker Compose (kredensialnya sudah cocok dengan `.env.example`):
+   ```sh
+   docker compose up mysql -d
    ```
    *(Opsional: jika ingin menggunakan SQLite untuk pengujian cepat lokal, ubah `DB_CONNECTION=sqlite` dan jalankan `touch database/database.sqlite`.)*
 
@@ -234,13 +238,13 @@ APP_KEY=base64:... # Dihasilkan melalui `php artisan key:generate`
 APP_DEBUG=true
 APP_URL=http://localhost:8000
 
-# Database — MySQL (default di .env.example & produksi)
+# Database — MySQL (default di .env.example & compose.yaml)
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=trackr
-DB_USERNAME=root
-DB_PASSWORD=
+DB_USERNAME=trackr
+DB_PASSWORD=secret
 
 # Database — SQLite (opsional untuk pengembangan lokal cepat)
 # DB_CONNECTION=sqlite
