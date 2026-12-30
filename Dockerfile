@@ -1,5 +1,5 @@
 # Stage 1: Build frontend assets
-FROM docker.io/library/node:22-alpine AS assets
+FROM docker.io/library/node:26-alpine AS assets
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -23,7 +23,7 @@ RUN composer install \
     --optimize-autoloader
 
 # Stage 3: Production runtime (PHP-FPM + Nginx)
-FROM docker.io/library/php:8.4-fpm-alpine AS runtime
+FROM docker.io/library/php:8.5-fpm-alpine AS runtime
 
 RUN apk add --no-cache \
         nginx \
@@ -43,7 +43,6 @@ RUN apk add --no-cache \
         zip \
         intl \
         bcmath \
-        opcache \
         pcntl \
         gd \
     && rm -rf /var/cache/apk/*
