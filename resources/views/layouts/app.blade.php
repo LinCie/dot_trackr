@@ -21,6 +21,10 @@
                    class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
                     Products
                 </a>
+                <a href="{{ route('categories.index') }}"
+                   class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                    Categories
+                </a>
             </nav>
 
             @auth
