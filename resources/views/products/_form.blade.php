@@ -36,7 +36,7 @@
             <input id="price"
                    type="number"
                    name="price"
-                   step="0.01"
+                   step="1"
                    min="0"
                    value="{{ old('price', $product->price ?? '') }}"
                    required

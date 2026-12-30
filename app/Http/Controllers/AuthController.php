@@ -21,7 +21,7 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
-        $user = User::create($request->validated());
+        $user = User::query()->create($request->validated());
 
         Auth::login($user);
 

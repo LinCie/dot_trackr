@@ -6,7 +6,6 @@
 [![PHP][PHP.net]][PHP-url]
 [![CSS3][CSS3.org]][CSS3-url]
 [![Docker][Docker.com]][Docker-url]
-[![License: MIT][license-shield]][license-url]
 
 
 
@@ -16,7 +15,7 @@
   <h1 align="center">Trackr</h1>
 
   <p align="center">
-    Aplikasi web manajemen inventaris produk &amp; kategori yang ringan dan bersih, dibangun dengan Laravel dan Plain CSS.
+    Aplikasi web manajemen inventaris produk &amp; kategori yang ringan dan bersih, dibangun dengan Laravel, MySQL, dan Plain CSS.
     <br />
     <a href="#memulai"><strong>Lihat dokumentasi »</strong></a>
     <br />
@@ -28,6 +27,10 @@
     <a href="#deployment">Panduan Deployment</a>
   </p>
 </div>
+
+> **Akun Login Demo** (tersedia setelah `php artisan migrate --seed`):
+> - **Email:** `test@example.com`
+> - **Password:** `password`
 
 
 
@@ -60,9 +63,7 @@
       </ul>
     </li>
     <li><a href="#deployment">Deployment</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#kontribusi">Kontribusi</a></li>
-    <li><a href="#lisensi">Lisensi</a></li>
     <li><a href="#kontak">Kontak</a></li>
     <li><a href="#ucapan-terima-kasih">Ucapan Terima Kasih</a></li>
   </ol>
@@ -77,12 +78,12 @@
 
 ### Fitur Utama
 
-* **Autentikasi Berbasis Session**: Login dan logout dengan dukungan *remember me*, regenerasi session, serta proteksi rute menggunakan middleware `guest` dan `auth`.
+* **Autentikasi Berbasis Session**: Registrasi, login, dan logout dengan dukungan *remember me*, regenerasi session, serta proteksi rute menggunakan middleware `guest` dan `auth`.
 * **Manajemen Produk (CRUD)**: Tambah, lihat detail, ubah, dan hapus produk (nama, kategori, harga, stok, dan deskripsi).
 * **Pencarian & Filter Kategori**: Cari produk berdasarkan nama dan/atau filter berdasarkan kategori dengan paginasi 10 item per halaman yang mempertahankan *query string*.
 * **Manajemen Kategori (CRUD)**: Tambah, lihat detail (termasuk jumlah produk dan daftar produk terkait dengan paginasi), ubah, dan hapus kategori dengan nama dan *slug*.
 * **Integritas Relasi Database**: Foreign key dengan aturan `restrictOnDelete` mencegah penghapusan kategori yang masih digunakan oleh produk.
-* **Validasi Form Request**: Kelas Form Request terpisah (`LoginRequest`, `StoreProductRequest`, `UpdateProductRequest`, `StoreCategoryRequest`, `UpdateCategoryRequest`).
+* **Validasi Form Request**: Kelas Form Request terpisah (`LoginRequest`, `RegisterRequest`, `StoreProductRequest`, `UpdateProductRequest`, `StoreCategoryRequest`, `UpdateCategoryRequest`).
 * **Styling Ringan dengan Plain CSS**: Tampilan antarmuka responsif menggunakan CSS murni (`public/css/app.css`) tanpa framework CSS tambahan.
 * **Siap Produksi dengan Docker**: Dilengkapi *multi-stage* `Dockerfile` (Node 26 + Composer 2 + PHP 8.5-FPM + Nginx + Supervisor) dan `compose.yaml` dengan MySQL 8.4.
 
@@ -96,7 +97,7 @@
 * [![PHP][PHP.net]][PHP-url] (^8.3 / 8.5)
 * [![CSS3][CSS3.org]][CSS3-url] (Plain CSS)
 * [![Vite][Vite.dev]][Vite-url] (v8)
-* [![SQLite][SQLite.org]][SQLite-url] / [![MySQL][MySQL.com]][MySQL-url] (8.4)
+* [![MySQL][MySQL.com]][MySQL-url] (8.x) / [![SQLite][SQLite.org]][SQLite-url]
 * [![Docker][Docker.com]][Docker-url] &amp; [![Nginx][Nginx.org]][Nginx-url]
 
 <p align="right">(<a href="#readme-top">kembali ke atas</a>)</p>
@@ -106,12 +107,13 @@
 <!-- GETTING STARTED -->
 ## Memulai
 
-Anda dapat menjalankan Trackr secara lokal (menggunakan SQLite secara default) atau menggunakan kontainer Docker Compose (menggunakan MySQL 8.4).
+Anda dapat menjalankan Trackr secara lokal (menggunakan MySQL) atau menggunakan kontainer Docker Compose (menggunakan MySQL 8.4).
 
 ### Prasyarat
 
 #### Untuk Pengembangan Lokal
-* **PHP** `>= 8.3` (disarankan 8.5; terkonfigurasi di `mise.toml`) dengan ekstensi: `pdo_sqlite` atau `pdo_mysql`, `mbstring`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`
+* **PHP** `>= 8.3` (disarankan 8.5; terkonfigurasi di `mise.toml`) dengan ekstensi: `pdo_mysql` (atau `pdo_sqlite`), `mbstring`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`
+* **MySQL** `>= 8.0` (atau MariaDB / SQLite sebagai alternatif)
 * **Composer** `>= 2.x`
 * **Node.js** `>= 20.x` (versi 26 terkonfigurasi di `mise.toml`) dan **npm**
 * *(Opsional)* [mise](https://mise.jdx.dev/) untuk menginstal versi PHP dan Node yang sesuai secara otomatis (`mise install`)
@@ -125,8 +127,8 @@ Anda dapat menjalankan Trackr secara lokal (menggunakan SQLite secara default) a
 
 1. **Clone repository**
    ```sh
-   git clone https://github.com/LinCie/trackr.git
-   cd trackr
+   git clone https://github.com/LinCie/dot_trackr.git
+   cd dot_trackr
    ```
 
 2. **Instal dependensi PHP**
@@ -140,13 +142,22 @@ Anda dapat menjalankan Trackr secara lokal (menggunakan SQLite secara default) a
    php artisan key:generate
    ```
 
-4. **Siapkan database**
+4. **Konfigurasi database MySQL**
 
-   Secara default, `.env.example` menggunakan **SQLite**. Buat file database SQLite jika belum tersedia:
-   ```sh
-   touch database/database.sqlite
+   Buat database MySQL (misalnya `trackr`):
+   ```sql
+   CREATE DATABASE trackr;
    ```
-   *(Jika ingin menggunakan MySQL, sesuaikan variabel `DB_*` di file `.env` terlebih dahulu.)*
+   Sesuaikan kredensial MySQL pada file `.env` (sudah disiapkan sebagai default di `.env.example`):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=trackr
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+   *(Opsional: jika ingin menggunakan SQLite untuk pengujian cepat lokal, ubah `DB_CONNECTION=sqlite` dan jalankan `touch database/database.sqlite`.)*
 
 5. **Jalankan migrasi database dan isi data dummy (seeder)**
    ```sh
@@ -176,8 +187,8 @@ Anda dapat menjalankan Trackr secara lokal (menggunakan SQLite secara default) a
 
 1. **Clone repository dan siapkan `.env`**
    ```sh
-   git clone https://github.com/LinCie/trackr.git
-   cd trackr
+   git clone https://github.com/LinCie/dot_trackr.git
+   cd dot_trackr
    cp .env.example .env
    ```
 
@@ -223,16 +234,16 @@ APP_KEY=base64:... # Dihasilkan melalui `php artisan key:generate`
 APP_DEBUG=true
 APP_URL=http://localhost:8000
 
-# Database — SQLite (default untuk pengembangan lokal)
-DB_CONNECTION=sqlite
+# Database — MySQL (default di .env.example & produksi)
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=trackr
+DB_USERNAME=root
+DB_PASSWORD=
 
-# Database — MySQL (digunakan oleh compose.yaml atau produksi)
-# DB_CONNECTION=mysql
-# DB_HOST=127.0.0.1
-# DB_PORT=3306
-# DB_DATABASE=trackr
-# DB_USERNAME=trackr
-# DB_PASSWORD=secret
+# Database — SQLite (opsional untuk pengembangan lokal cepat)
+# DB_CONNECTION=sqlite
 
 SESSION_DRIVER=database
 CACHE_STORE=database
@@ -303,6 +314,8 @@ php artisan migrate:fresh --seed
 
 | Method | URI | Nama Rute | Akses | Deskripsi |
 | --- | --- | --- | --- | --- |
+| `GET` | `/register` | `register` | Guest | Menampilkan halaman registrasi |
+| `POST` | `/register` | — | Guest | Memproses registrasi pengguna baru |
 | `GET` | `/login` | `login` | Guest | Menampilkan halaman login |
 | `POST` | `/login` | — | Guest | Memproses autentikasi pengguna |
 | `POST` | `/logout` | `logout` | Auth | Keluar dari sesi pengguna |
@@ -379,23 +392,6 @@ Karena Trackr merupakan aplikasi PHP/Laravel *server-rendered* yang sudah dileng
 
 
 
-<!-- ROADMAP -->
-## Roadmap
-
-- [x] Autentikasi pengguna (Login &amp; Logout berbasis session)
-- [x] CRUD Produk dengan pencarian, filter kategori, dan paginasi
-- [x] CRUD Kategori dengan pencarian, halaman detail, dan daftar produk terkait
-- [x] Seeder database untuk akun demo, kategori, dan produk dummy
-- [x] Multi-stage `Dockerfile` dan konfigurasi Docker Compose
-- [ ] Registrasi pengguna &amp; kontrol akses berbasis peran (RBAC)
-- [ ] Unggah gambar produk
-- [ ] Pengujian fitur otomatis (*Feature Tests*) untuk Auth, Produk, dan Kategori
-- [ ] Ekspor data inventaris ke CSV / Excel
-
-<p align="right">(<a href="#readme-top">kembali ke atas</a>)</p>
-
-
-
 <!-- CONTRIBUTING -->
 ## Kontribusi
 
@@ -411,21 +407,12 @@ Kontribusi sangat diapresiasi! Jika Anda memiliki saran untuk meningkatkan proye
 
 
 
-<!-- LICENSE -->
-## Lisensi
-
-Didistribusikan di bawah Lisensi MIT.
-
-<p align="right">(<a href="#readme-top">kembali ke atas</a>)</p>
-
-
-
 <!-- CONTACT -->
 ## Kontak
 
 LinCie - aldiofernanda@protonmail.com
 
-Link Proyek: [https://github.com/LinCie/trackr](https://github.com/LinCie/trackr)
+Link Proyek: [https://github.com/LinCie/dot_trackr](https://github.com/LinCie/dot_trackr)
 
 <p align="right">(<a href="#readme-top">kembali ke atas</a>)</p>
 
@@ -443,8 +430,6 @@ Link Proyek: [https://github.com/LinCie/trackr](https://github.com/LinCie/trackr
 
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[license-shield]: https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge
-[license-url]: https://opensource.org/licenses/MIT
 [Laravel.com]: https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white
 [Laravel-url]: https://laravel.com
 [PHP.net]: https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white
