@@ -86,6 +86,12 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category): RedirectResponse
     {
+        if ($category->products()->exists()) {
+            return redirect()
+                ->route('categories.index')
+                ->with('error', 'Cannot delete category with linked products.');
+        }
+
         $category->delete();
 
         return redirect()
