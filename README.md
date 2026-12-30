@@ -60,9 +60,12 @@ cd dot_trackr
 cp .env.example .env
 php artisan key:generate
 docker compose up -d --build
-docker compose exec app php artisan db:seed --force
 ```
-Akses di `http://localhost:8080/login`.
+Container `app` akan otomatis menunggu MySQL siap, lalu menjalankan migrasi dan seeder data demo (`RUN_MIGRATIONS=true`, `RUN_SEED=true`). Pantau proses startup dengan:
+```sh
+docker compose logs -f app
+```
+Setelah siap, akses di `http://localhost:8080/login`.
 
 ## Konfigurasi `.env` & Kredensial Pihak Ketiga
 

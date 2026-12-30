@@ -19,11 +19,18 @@ services:
       DB_USERNAME: "${DB_USERNAME:-trackr}"
       DB_PASSWORD: "${DB_PASSWORD:-secret}"
       RUN_MIGRATIONS: "${RUN_MIGRATIONS:-true}"
+      RUN_SEED: "${RUN_SEED:-true}"
     volumes:
       - app-storage:/var/www/html/storage/app
     depends_on:
       mysql:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
   mysql:
     image: docker.io/library/mysql:8.4
@@ -39,10 +46,11 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-secret}"]
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-u", "${DB_USERNAME:-trackr}", "-p${DB_PASSWORD:-secret}", "-e", "SELECT 1", "${DB_DATABASE:-trackr}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
+      start_period: 15s
 
 volumes:
   app-storage:
