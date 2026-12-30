@@ -4,13 +4,26 @@ set -e
 cd /var/www/html
 
 # Ensure writable storage and cache directories
-mkdir -p storage/framework/cache/data \
+mkdir -p storage/app \
+         storage/framework/cache/data \
          storage/framework/sessions \
          storage/framework/views \
          storage/logs \
          bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwx storage bootstrap/cache
+
+# Ensure APP_KEY is set (auto-generate and persist in storage volume if empty)
+if [ -z "${APP_KEY:-}" ]; then
+    APP_KEY_FILE="/var/www/html/storage/app/.app_key"
+    if [ ! -s "${APP_KEY_FILE}" ]; then
+        php artisan key:generate --show --no-ansi > "${APP_KEY_FILE}"
+        chown www-data:www-data "${APP_KEY_FILE}"
+        chmod 600 "${APP_KEY_FILE}"
+    fi
+    APP_KEY="$(tr -d '\r\n' < "${APP_KEY_FILE}")"
+    export APP_KEY
+fi
 
 # Cache configuration, routes, and views in production
 if [ "${APP_ENV}" = "production" ]; then
