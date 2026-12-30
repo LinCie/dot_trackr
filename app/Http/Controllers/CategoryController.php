@@ -19,6 +19,7 @@ class CategoryController extends Controller
     public function index(Request $request): View
     {
         $categories = Category::query()
+            ->where('created_by', $request->user()->id)
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = $request->string('search')->toString();
                 $query->where('name', 'like', "%{$search}%");
@@ -43,7 +44,10 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        Category::query()->create($request->validated());
+        Category::query()->create([
+            ...$request->validated(),
+            'created_by' => $request->user()->id,
+        ]);
 
         return redirect()
             ->route('categories.index')
@@ -53,8 +57,10 @@ class CategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Category $category): View
+    public function show(Request $request, Category $category): View
     {
+        abort_unless($category->created_by === $request->user()->id, 403);
+
         $category->loadCount('products');
         $products = $category->products()->latest()->paginate(10);
 
@@ -64,8 +70,10 @@ class CategoryController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Category $category): View
+    public function edit(Request $request, Category $category): View
     {
+        abort_unless($category->created_by === $request->user()->id, 403);
+
         return view('categories.edit', compact('category'));
     }
 
@@ -74,6 +82,8 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
+        abort_unless($category->created_by === $request->user()->id, 403);
+
         $category->update($request->validated());
 
         return redirect()
@@ -84,8 +94,10 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Request $request, Category $category): RedirectResponse
     {
+        abort_unless($category->created_by === $request->user()->id, 403);
+
         if ($category->products()->exists()) {
             return redirect()
                 ->route('categories.index')

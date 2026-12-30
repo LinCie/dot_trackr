@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class ProductSeeder extends Seeder
@@ -13,7 +14,17 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
-        $categories = Category::query()->pluck('id', 'slug');
+        $user = User::query()->firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+            ],
+        );
+
+        $categories = Category::query()
+            ->where('created_by', $user->id)
+            ->pluck('id', 'slug');
 
         $products = [
             [
@@ -90,8 +101,14 @@ class ProductSeeder extends Seeder
 
         foreach ($products as $product) {
             Product::query()->firstOrCreate(
-                ['name' => $product['name']],
-                $product
+                [
+                    'name' => $product['name'],
+                    'created_by' => $user->id,
+                ],
+                [
+                    ...$product,
+                    'created_by' => $user->id,
+                ]
             );
         }
     }

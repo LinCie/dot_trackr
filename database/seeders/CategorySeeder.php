@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
@@ -12,6 +13,14 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
+        $user = User::query()->firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+            ],
+        );
+
         $categories = [
             ['name' => 'Electronics', 'slug' => 'electronics'],
             ['name' => 'Books', 'slug' => 'books'],
@@ -20,8 +29,14 @@ class CategorySeeder extends Seeder
 
         foreach ($categories as $category) {
             Category::query()->firstOrCreate(
-                ['slug' => $category['slug']],
-                $category
+                [
+                    'slug' => $category['slug'],
+                    'created_by' => $user->id,
+                ],
+                [
+                    ...$category,
+                    'created_by' => $user->id,
+                ]
             );
         }
     }

@@ -10,12 +10,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Product extends Model
 {
     protected $fillable = [
+        'created_by',
         'category_id',
         'name',
         'price',
         'stock',
         'description',
     ];
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 
     /**
      * @return BelongsTo<Category, $this>

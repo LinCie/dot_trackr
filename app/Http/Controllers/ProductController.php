@@ -19,8 +19,11 @@ class ProductController extends Controller
      */
     public function index(Request $request): View
     {
+        $userId = $request->user()->id;
+
         $products = Product::query()
             ->with('category')
+            ->where('created_by', $userId)
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = $request->string('search')->toString();
                 $query->where('name', 'like', "%{$search}%");
@@ -32,7 +35,10 @@ class ProductController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $categories = Category::query()->orderBy('name')->get();
+        $categories = Category::query()
+            ->where('created_by', $userId)
+            ->orderBy('name')
+            ->get();
 
         return view('products.index', compact('products', 'categories'));
     }
@@ -40,9 +46,12 @@ class ProductController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        $categories = Category::query()->orderBy('name')->get();
+        $categories = Category::query()
+            ->where('created_by', $request->user()->id)
+            ->orderBy('name')
+            ->get();
 
         return view('products.create', compact('categories'));
     }
@@ -52,7 +61,10 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request): RedirectResponse
     {
-        Product::query()->create($request->validated());
+        Product::query()->create([
+            ...$request->validated(),
+            'created_by' => $request->user()->id,
+        ]);
 
         return redirect()
             ->route('products.index')
@@ -62,8 +74,10 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Product $product): View
+    public function show(Request $request, Product $product): View
     {
+        abort_unless($product->created_by === $request->user()->id, 403);
+
         $product->load('category');
 
         return view('products.show', compact('product'));
@@ -72,9 +86,14 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Product $product): View
+    public function edit(Request $request, Product $product): View
     {
-        $categories = Category::query()->orderBy('name')->get();
+        abort_unless($product->created_by === $request->user()->id, 403);
+
+        $categories = Category::query()
+            ->where('created_by', $request->user()->id)
+            ->orderBy('name')
+            ->get();
 
         return view('products.edit', compact('product', 'categories'));
     }
@@ -84,6 +103,8 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
+        abort_unless($product->created_by === $request->user()->id, 403);
+
         $product->update($request->validated());
 
         return redirect()
@@ -94,8 +115,10 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product): RedirectResponse
+    public function destroy(Request $request, Product $product): RedirectResponse
     {
+        abort_unless($product->created_by === $request->user()->id, 403);
+
         $product->delete();
 
         return redirect()
