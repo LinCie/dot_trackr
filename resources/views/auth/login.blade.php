@@ -56,6 +56,10 @@
                     Sign in
                 </button>
             </form>
+
+            <p class="auth-subtitle" style="margin-top: 1rem; text-align: center;">
+                Don't have an account? <a href="{{ route('register') }}">Register</a>
+            </p>
         </div>
     </div>
 </body>
