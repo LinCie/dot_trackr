@@ -582,6 +582,99 @@ textarea.form-control {
     padding: 0.75rem 1.5rem;
 }
 
+.pagination-wrapper nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.pagination-wrapper svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+/* Laravel default pagination: hide duplicate mobile text nav on desktop */
+.pagination-wrapper nav > div:first-child {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.pagination-wrapper nav > div:last-child {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .pagination-wrapper nav > div:first-child {
+        display: none;
+    }
+
+    .pagination-wrapper nav > div:last-child {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+}
+
+.pagination-wrapper p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.pagination-wrapper span[class*="inline-flex"],
+.pagination-wrapper a[class*="inline-flex"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagination-wrapper nav a,
+.pagination-wrapper nav span[aria-disabled="true"] > span,
+.pagination-wrapper nav span[aria-current="page"] > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.625rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pagination-wrapper nav a:hover {
+    background-color: var(--color-hover-bg);
+    color: var(--color-text);
+}
+
+.pagination-wrapper nav span[aria-current="page"] > span {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.pagination-wrapper nav span[aria-disabled="true"] > span {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination-wrapper nav > div:last-child > div:last-child > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
 /* Auth Page */
 .auth-body {
     display: flex;
